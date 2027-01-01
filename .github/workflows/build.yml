@@ -1,0 +1,25 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: |
+          ls -la
+          git clone --depth 1 https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle mdk
+          rm -rf mdk/src/main/java
+          unzip -o silahmod-v3.zip 'src/*' -d mdk
+          cd mdk
+          sed -i 's/^mod_id=.*/mod_id=silahmod/; s/^mod_group_id=.*/mod_group_id=com.example.silahmod/' gradle.properties
+          echo "dependencies { compileOnly files('../ntgl-1_21_1-3_2_0.jar', '../geckolib-neoforge-1_21_1-4_9_6.jar') }" >> build.gradle
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: silahmod-jar
+          path: mdk/build/libs/*.jar
