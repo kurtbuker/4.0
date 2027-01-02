@@ -10,13 +10,16 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: |
-          ls -la
           git clone --depth 1 https://github.com/NeoForgeMDKs/MDK-1.21.1-ModDevGradle mdk
           rm -rf mdk/src/main/java
           unzip -o silahmod-v3.zip 'src/*' -d mdk
+          mkdir -p mdk/libs
+          cp ntgl*.jar geckolib*.jar mdk/libs/
           cd mdk
+          echo "NTGL-KONTROL"
+          ls -la libs
           sed -i 's/^mod_id=.*/mod_id=silahmod/; s/^mod_group_id=.*/mod_group_id=com.example.silahmod/' gradle.properties
-          echo "dependencies { compileOnly files('../ntgl-1_21_1-3_2_0.jar', '../geckolib-neoforge-1_21_1-4_9_6.jar') }" >> build.gradle
+          printf "\ndependencies { compileOnly fileTree(dir: 'libs', include: ['*.jar']) }\n" >> build.gradle
           chmod +x gradlew
           ./gradlew build
       - uses: actions/upload-artifact@v4
